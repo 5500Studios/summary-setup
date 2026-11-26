@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configurar Summary AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070711;--ink:#f6f6ff;--mute:rgba(246,246,255,.66);--a:315deg;--blur:5px;
+--violet:#8a5cff;--blue:#2f8bff;--pink:#ff4fa3;--orange:#ff9a3d;--cyan:#2fd8ff;
+--display:"Bricolage Grotesque",-apple-system,"SF Pro Display","Noto Sans",system-ui,sans-serif;
+--text:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input{font:inherit;color:inherit;border:0;background:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);min-height:100svh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* fondo que el cristal refracta */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.scene>*{position:absolute;animation:float 18s ease-in-out infinite alternate}
+.bl{border-radius:50%;filter:blur(70px);opacity:.8}
+.s1{width:55vmax;height:55vmax;left:-20vmax;top:-18vmax;background:var(--violet)}
+.s2{width:45vmax;height:45vmax;right:-16vmax;bottom:-10vmax;background:var(--pink);animation-delay:-6s}
+.s3{width:35vmax;height:35vmax;right:10vw;top:-14vmax;background:var(--blue);opacity:.6;animation-delay:-3s}
+.rg{width:min(46vmin,420px);height:min(46vmin,420px);border:clamp(20px,3.5vw,40px) solid var(--cyan);border-radius:50%;left:-9vmin;bottom:8vh;animation-duration:24s}
+.dc{width:min(24vmin,240px);height:min(24vmin,240px);border-radius:50%;background:var(--orange);right:6vw;top:26vh;animation-duration:21s}
+.br{width:min(50vw,520px);height:38px;border-radius:99px;background:var(--pink);right:-8vw;bottom:30vh;transform:rotate(-14deg);animation:none}
+@keyframes float{to{translate:3vw 5vh}}
+
+/* cristal líquido */
+.glass{position:relative;border-radius:var(--r,28px);background:rgba(255,255,255,.06);
+-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7) brightness(1.08);backdrop-filter:blur(var(--blur)) saturate(1.7) brightness(1.08);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 2px 2px 1px -1px rgba(255,255,255,.6),inset -2px -2px 1px -1px rgba(255,255,255,.38),inset 0 -12px 20px -12px rgba(255,255,255,.28),0 20px 40px -14px rgba(0,0,0,.6)}
+.refract .glass{-webkit-backdrop-filter:var(--f,blur(0px)) blur(var(--blur)) saturate(1.7) brightness(1.08);backdrop-filter:var(--f,blur(0px)) blur(var(--blur)) saturate(1.7) brightness(1.08)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:1;
+background:conic-gradient(from var(--a),#fffffffa 0deg,#fff0 70deg,#fff0 150deg,#ffffffbf 180deg,#fff0 215deg,#fff0 300deg,#fffffffa 360deg);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:radial-gradient(90% 70% at var(--sx,25%) var(--sy,0%),rgba(255,255,255,.26),transparent 60%)}
+.glass>*{position:relative;z-index:2}
+
+/* orbe */
+.orb{--r:50%;--blur:0px;width:150px;height:150px;overflow:hidden;margin:0 auto;transition:scale .8s cubic-bezier(.3,1.3,.5,1),translate .8s cubic-bezier(.3,1.3,.5,1);background:rgba(10,8,30,.5)}
+.orb .core{position:absolute;inset:0;z-index:0;border-radius:50%;overflow:hidden;clip-path:circle(50% at 50% 50%)}
+.core>i{position:absolute;inset:-25%;border-radius:50%;animation:spin 6s linear infinite}
+.core>i:nth-child(1){background:radial-gradient(circle at 30% 30%,var(--cyan) 0,transparent 48%)}
+.core>i:nth-child(2){background:radial-gradient(circle at 70% 40%,var(--pink) 0,transparent 48%);animation-duration:8s;animation-direction:reverse}
+.core>i:nth-child(3){background:radial-gradient(circle at 50% 75%,var(--violet) 0,transparent 52%);animation-duration:11s}
+.core>i:nth-child(4){background:radial-gradient(circle at 60% 20%,var(--orange) 0,transparent 38%);animation-duration:9s}
+.orb.end{translate:0 -52px}
+@keyframes spin{to{rotate:360deg}}
+.orb.big{scale:1.45}.orb.talk{animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{scale:1.12}}.orb.big.talk{animation-name:pulse2}@keyframes pulse2{from{scale:1.45}to{scale:1.6}}
+
+/* disposición */
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:64px 20px 40px;max-width:680px;margin:0 auto}
+.dots{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;gap:7px;z-index:5}
+.dots b{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.28);transition:.4s}
+.dots b.on{background:#fff;width:26px}
+#step{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+#step.in{animation:in .55s cubic-bezier(.2,.8,.2,1)}#step.out{animation:out .28s ease-in forwards}
+@keyframes in{from{opacity:0;filter:blur(14px);transform:translateY(16px)}}
+@keyframes out{to{opacity:0;filter:blur(14px);transform:translateY(-12px)}}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,6.5vw,3.4rem);letter-spacing:-.035em;line-height:1.02}
+.sub{color:var(--mute);font-size:1.08rem;line-height:1.5;max-width:42ch}
+.body{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:8px}
+#hello{font-family:var(--display),"Noto Sans",system-ui,sans-serif;font-weight:800;font-size:clamp(3.4rem,15vw,8.5rem);letter-spacing:-.04em;line-height:1.1;min-height:1.2em;animation:none}
+#hello.in{animation:hin .7s cubic-bezier(.2,.8,.2,1)}#hello.out{animation:hout .35s ease-in forwards}
+@keyframes hin{from{opacity:0;filter:blur(16px);transform:scale(.92)}}@keyframes hout{to{opacity:0;filter:blur(16px);transform:scale(1.06)}}
+
+.btn{--r:999px;padding:15px 28px;font-weight:600;cursor:pointer;transition:background-color .2s,opacity .2s}
+.btn:hover{background-color:rgba(255,255,255,.16)}
+.btn.primary{background-color:rgba(255,255,255,.9);color:#12101e}.btn.primary:hover{background-color:#fff}
+.btn:disabled{opacity:.4;pointer-events:none}
+.nav{display:flex;gap:12px;margin-top:14px}
+.field{--r:999px;display:block;width:min(460px,100%);height:68px;padding:0 28px}
+.field input{width:100%;height:100%;font-size:1.5rem;font-weight:600;text-align:center;outline:0}
+.field input::placeholder{color:rgba(255,255,255,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{--r:999px;padding:13px 22px;font-weight:600;cursor:pointer}
+.chip.on,.vcard.on{background-color:rgba(255,255,255,.3)}
+.chip.on::after{background:radial-gradient(90% 70% at 50% 0,rgba(255,255,255,.45),transparent 70%)}
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+.vcard{--r:28px;padding:20px 16px;display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer}
+.vcard strong{font-family:var(--display);font-size:1.3rem}.vcard span{color:var(--mute);font-size:.88rem}
+.try{margin-top:10px;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.18);font-size:.85rem;font-weight:600;cursor:pointer}
+.bubble{--r:26px;padding:18px 24px;font-size:1.15rem;min-width:min(380px,100%)}
+.prow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:16px 18px;border-radius:26px;background:rgba(10,10,24,.45)}
+.prow small{display:block;color:var(--mute);margin-top:3px;font-size:.88rem}.prow b{font-weight:600}
+.switch{position:relative;width:72px;height:42px;border-radius:99px;background:rgba(255,255,255,.16);cursor:pointer;flex:none;transition:background .3s}
+.switch[aria-checked=true]{background:#34d399}
+.knob{--r:99px;--blur:0px;position:absolute;top:50%;left:4px;width:50px;height:34px;margin-top:-17px;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.switch[aria-checked=true] .knob{transform:translateX(14px)}
+.sum{width:100%;text-align:left;border-radius:28px;background:rgba(10,10,24,.45);padding:8px 22px}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.sum div:last-child{border:0}.sum span{color:var(--mute)}.sum b{font-weight:600;text-align:right}
+.final{font-family:var(--display);font-weight:800;font-size:clamp(3rem,13vw,7rem);letter-spacing:-.045em;line-height:.95}
+.mic{--r:999px;display:flex;align-items:center;gap:14px;padding:0 26px;height:64px;font-size:1.2rem;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+[dir=rtl] .prow{text-align:right}
+#msg{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,6vw,3.1rem);letter-spacing:-.035em;line-height:1.08;min-height:2.3em;max-width:18ch}
+#msg.in{animation:hin .7s cubic-bezier(.2,.8,.2,1)}#msg.out{animation:hout .32s ease-in forwards}
+.load{--r:999px;--blur:2px;width:min(300px,72%);height:16px;overflow:hidden;margin-top:18px}
+#fill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width 1.4s ease;z-index:0}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="bl s1"></div><div class="bl s2"></div><div class="bl s3"></div><div class="rg"></div><div class="dc"></div><div class="br"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<main>
+  <div class="orb glass big" id="orb" data-bz="55" data-s="30" aria-hidden="true"><div class="core"><i></i><i></i><i></i><i></i></div></div>
+  <div id="step"></div>
+</main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const refract=/Chrome\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+if(refract)document.documentElement.classList.add('refract');
+
+/* ---------- datos ---------- */
+const HELLO="Hola|es;Hello|en;Bonjour|fr;こんにちは|ja;Hallo|de;안녕하세요|ko;Ciao|it;مرحبًا|ar|rtl;Olá|pt;你好|zh;नमस्ते|hi;Привет|ru;Merhaba|tr;สวัสดี|th;Γειά σου|el;שלום|he|rtl;Xin chào|vi;Hej|sv;Kaixo|eu;Aloha|haw;Cześć|pl;হ্যালো|bn;Salam|fa|rtl;Jambo|sw;வணக்கம்|ta;Kia ora|mi;Hei|fi;Dia duit|ga;Привіт|uk;Halo|id;Szia|hu;Ahoj|cs;Kamusta|tl;Shwmae|cy;Saluton|eo;Labas|lt;Tere|et;Selam|am;Ola|gl;Bok|hr;Sawubona|zu;Moi|fi;Namaste|ne".split(';').map(s=>{const[a,b,c]=s.split('|');return{t:a,l:b,d:c||'ltr'}});
+const LANGS=[['Español','es-ES'],['English','en-US'],['Français','fr-FR'],['Deutsch','de-DE'],['Italiano','it-IT'],['Português','pt-BR'],['日本語','ja-JP'],['한국어','ko-KR'],['中文','zh-CN'],['العربية','ar-SA'],['हिन्दी','hi-IN'],['Русский','ru-RU']];
+const PERMS=()=>L().p;
+const S={lang:0,perm:[1,0]};
+let i=0,ht=0,et=0;
+
+/* ---------- pasos ---------- */
+const chip=(t,on,k,v)=>`<button class="chip glass${on?' on':''}" data-a="pick" data-k="${k}" data-v="${v}">${esc(t)}</button>`;
+const STEPS=[
+{intro:1},
+{q:()=>L().q1,s:()=>L().s1,
+ b:()=>`<div class="chips">${LANGS.map((l,n)=>chip(l[0],S.lang===n,'lang',n)).join('')}</div>`,ok:()=>1},
+{q:()=>L().q2,s:()=>L().s2,
+ b:()=>PERMS().map((p,n)=>`<div class="prow"><div><b>${p[0]}</b><small>${p[1]}</small></div><button class="switch" role="switch" aria-label="${p[0]}" aria-checked="${!!S.perm[n]}" data-a="perm" data-v="${n}"><span class="knob glass" data-bz="12" data-s="7"></span></button></div>`).join(''),ok:()=>1,last:1},
+{end:1}];
+/* textos por idioma, mismo orden que LANGS: intro, comenzar, título idioma, subtítulo idioma, atrás, continuar, finalizar, título permisos, subtítulo permisos, permisos, mensajes finales */
+const T=[
+['Vamos a configurar Summary AI a tu manera.','Comenzar','¿En qué idioma hablamos?','Puedes cambiarlo cuando quieras.','Atrás','Continuar','Finalizar','Privacidad y permisos.','Tú decides qué puedo hacer.',[['En el dispositivo','Procesar tus peticiones sin salir del dispositivo'],['Recordar conversaciones','Guardar el contexto entre charlas']],['Se está creando un perfil personalizado para ti','Se está terminando de configurar todo','Conectando con los servidores más cercanos','Inicializando Summary AI']],
+['Let’s set up Summary AI your way.','Get started','Which language should we speak?','You can change it anytime.','Back','Continue','Finish','Privacy and permissions.','You decide what I can do.',[['On-device','Process your requests without leaving your device'],['Remember conversations','Keep context between chats']],['Creating a personalized profile for you','Finishing setting everything up','Connecting to the nearest servers','Initializing Summary AI']],
+['Configurons Summary AI à votre façon.','Commencer','Dans quelle langue parlons-nous ?','Vous pouvez la modifier à tout moment.','Retour','Continuer','Terminer','Confidentialité et autorisations.','Vous décidez de ce que je peux faire.',[['Sur l’appareil','Traiter vos demandes sans quitter votre appareil'],['Mémoriser les conversations','Conserver le contexte entre les discussions']],['Création d’un profil personnalisé pour vous','Finalisation de la configuration','Connexion aux serveurs les plus proches','Initialisation de Summary AI']],
+['Richten wir Summary AI nach deinen Wünschen ein.','Los geht’s','In welcher Sprache sprechen wir?','Du kannst sie jederzeit ändern.','Zurück','Weiter','Fertig','Datenschutz und Berechtigungen.','Du entscheidest, was ich tun darf.',[['Auf dem Gerät','Anfragen verarbeiten, ohne das Gerät zu verlassen'],['Unterhaltungen merken','Kontext zwischen Chats beibehalten']],['Ein personalisiertes Profil für dich wird erstellt','Die Einrichtung wird abgeschlossen','Verbindung zu den nächsten Servern wird hergestellt','Summary AI wird initialisiert']],
+['Configuriamo Summary AI a modo tuo.','Inizia','In che lingua parliamo?','Puoi cambiarla in qualsiasi momento.','Indietro','Continua','Fine','Privacy e autorizzazioni.','Decidi tu cosa posso fare.',[['Sul dispositivo','Elabora le richieste senza uscire dal dispositivo'],['Ricorda le conversazioni','Mantieni il contesto tra una chat e l’altra']],['Stiamo creando un profilo personalizzato per te','Stiamo completando la configurazione','Connessione ai server più vicini','Inizializzazione di Summary AI']],
+['Vamos configurar o Summary AI do seu jeito.','Começar','Em que idioma vamos conversar?','Você pode mudar quando quiser.','Voltar','Continuar','Concluir','Privacidade e permissões.','Você decide o que eu posso fazer.',[['No dispositivo','Processar seus pedidos sem sair do dispositivo'],['Lembrar conversas','Manter o contexto entre as conversas']],['Criando um perfil personalizado para você','Finalizando a configuração de tudo','Conectando aos servidores mais próximos','Inicializando o Summary AI']],
+['Summary AIをあなた好みに設定しましょう。','はじめる','どの言語で話しますか？','いつでも変更できます。','戻る','続ける','完了','プライバシーと許可','できることはあなたが決めます。',[['デバイス上で処理','リクエストをデバイスの外に出さずに処理します'],['会話を記憶','チャットをまたいで文脈を保持します']],['あなた専用のプロフィールを作成しています','すべての設定を仕上げています','最寄りのサーバーに接続しています','Summary AIを初期化しています']],
+['Summary AI를 원하는 방식으로 설정해 볼게요.','시작하기','어떤 언어로 대화할까요?','언제든지 바꿀 수 있어요.','이전','계속','완료','개인정보 보호 및 권한','제가 할 수 있는 일은 직접 정하세요.',[['기기 내 처리','요청을 기기 밖으로 보내지 않고 처리합니다'],['대화 기억','대화 간 맥락을 유지합니다']],['맞춤 프로필을 만드는 중입니다','모든 설정을 마무리하는 중입니다','가장 가까운 서버에 연결하는 중입니다','Summary AI를 초기화하는 중입니다']],
+['让我们按你的方式设置 Summary AI。','开始','我们用哪种语言交流？','你可以随时更改。','返回','继续','完成','隐私与权限','由你决定我能做什么。',[['在设备上处理','在不离开设备的情况下处理你的请求'],['记住对话','在不同对话之间保留上下文']],['正在为你创建个性化档案','正在完成所有设置','正在连接最近的服务器','正在初始化 Summary AI']],
+['لنقم بإعداد Summary AI على طريقتك.','ابدأ','بأي لغة نتحدث؟','يمكنك تغييرها في أي وقت.','رجوع','متابعة','إنهاء','الخصوصية والأذونات','أنت من يقرر ما يمكنني فعله.',[['على الجهاز','معالجة طلباتك دون مغادرة جهازك'],['تذكّر المحادثات','الاحتفاظ بالسياق بين المحادثات']],['جارٍ إنشاء ملف شخصي مخصص لك','جارٍ إنهاء إعداد كل شيء','جارٍ الاتصال بأقرب الخوادم','جارٍ تهيئة Summary AI']],
+['चलिए Summary AI को आपके तरीके से सेट करते हैं।','शुरू करें','हम किस भाषा में बात करें?','आप इसे कभी भी बदल सकते हैं।','वापस','जारी रखें','पूरा करें','गोपनीयता और अनुमतियाँ','मैं क्या कर सकता हूँ, यह आप तय करते हैं।',[['डिवाइस पर','अनुरोधों को डिवाइस से बाहर भेजे बिना प्रोसेस करें'],['बातचीत याद रखें','चैट के बीच संदर्भ बनाए रखें']],['आपके लिए एक पर्सनलाइज़्ड प्रोफ़ाइल बनाई जा रही है','सब कुछ सेट अप किया जा रहा है','सबसे नज़दीकी सर्वरों से कनेक्ट किया जा रहा है','Summary AI शुरू किया जा रहा है']],
+['Давайте настроим Summary AI под вас.','Начать','На каком языке будем общаться?','Его можно изменить в любое время.','Назад','Продолжить','Готово','Конфиденциальность и разрешения','Вы сами решаете, что я могу делать.',[['На устройстве','Обрабатывать запросы, не покидая устройство'],['Запоминать разговоры','Сохранять контекст между чатами']],['Создаётся персональный профиль для вас','Завершается настройка всего','Подключение к ближайшим серверам','Запуск Summary AI']]];
+const L=()=>{const a=T[S.lang];return{intro:a[0],start:a[1],q1:a[2],s1:a[3],back:a[4],next:a[5],fin:a[6],q2:a[7],s2:a[8],p:a[9],m:a[10]}};
+const setL=()=>{const c=LANGS[S.lang][1];document.documentElement.lang=c.slice(0,2);document.documentElement.dir=c.startsWith('ar')?'rtl':'ltr'};
+
+/* ---------- saludos ---------- */
+function hello(){clearTimeout(ht);let k=0;const el=$('#hello');if(!el)return;
+ (function next(){const e=$('#hello');if(!e)return;const h=HELLO[k++%HELLO.length];e.className='out';
+  ht=setTimeout(()=>{e.textContent=h.t;e.lang=h.l;e.dir=h.d;e.className='in';ht=setTimeout(next,1500)},k===1?0:320)})();}
+
+/* ---------- render ---------- */
+function progress(){let k=0;$('#orb').classList.add('talk');
+ (function next(){const e=$('#msg');if(!e)return;if(k)e.className='out';
+  et=setTimeout(()=>{const m=$('#msg');if(!m)return;m.textContent=L().m[k];m.className='in';$('#fill').style.width=(k+1)*25+'%';
+   if(++k<4)et=setTimeout(next,3200);else setTimeout(()=>$('#orb').classList.remove('talk'),1500)},k?320:0)})();}
+function render(){
+ const st=STEPS[i],el=$('#step'),orb=$('#orb');setL();clearTimeout(ht);clearTimeout(et);orb.classList.remove('talk');
+ orb.classList.toggle('big',!!(st.intro||st.end));orb.classList.toggle('end',!!st.end);
+ $('#dots').style.visibility=(st.intro||st.end)?'hidden':'visible';
+ $('#dots').innerHTML=STEPS.slice(1,-1).map((_,n)=>`<b class="${n+1===i?'on':''}"></b>`).join('');
+ if(st.intro)el.innerHTML=`<div id="hello" class="in"></div><p class="sub">${L().intro}</p><button class="btn glass primary" data-a="next" style="margin-top:10px">${L().start}</button>`;
+ else if(st.end)el.innerHTML=`<div id="msg" aria-live="polite"></div><div class="load glass" data-bz="6" data-s="4"><span id="fill"></span></div>`;
+ else el.innerHTML=`<h2>${st.q()}</h2><p class="sub">${st.s()}</p><div class="body">${st.b()}</div><div class="nav"><button class="btn glass" data-a="back">${L().back}</button><button id="next" class="btn glass primary" data-a="next">${st.last?L().fin:L().next}</button></div>`;
+ el.className='in';scan();sync();
+ if(st.intro)hello();
+ if(st.end)progress();
+}
+function go(n){const el=$('#step');el.className='out';setTimeout(()=>{i=n;render()},260)}
+function sync(){const b=$('#next'),st=STEPS[i];if(b&&st.ok)b.disabled=!st.ok()}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a==='next')go(i+1);else if(a==='back')go(i-1);
+ else if(a==='perm'){S.perm[v]=S.perm[v]?0:1;t.setAttribute('aria-checked',!!S.perm[v])}
+ else if(a==='pick'){S.lang=+v;document.querySelectorAll('[data-k="lang"]').forEach(c=>c.classList.toggle('on',c===t));setL();$('#step h2').textContent=L().q1;$('#step .sub').textContent=L().s1;document.querySelector('[data-a=back]').textContent=L().back;$('#next').textContent=L().next}
+ sync()});
+
+/* ---------- motor de cristal: refracción real (Chrome/Edge) ---------- */
+const NS='http://www.w3.org/2000/svg',defs=$('#defs');let ro=null;
+function mapURL(w,h,r,bz){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,hx=w/2-r,hy=h/2-r;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const px=x+.5-w/2,py=y+.5-h/2,qx=Math.abs(px)-hx,qy=Math.abs(py)-hy,ox=Math.max(qx,0),oy=Math.max(qy,0);
+  const t=-(Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-r);let nx=0,ny=0,m=0;
+  if(t<bz){if(ox>0||oy>0){const l=Math.hypot(ox,oy);nx=Math.sign(px)*ox/l;ny=Math.sign(py)*oy/l}else if(qx>qy)nx=Math.sign(px);else ny=Math.sign(py);
+   const k=Math.max(0,1-t/bz);m=k*k*k*(3-2*k)}
+  const n=(y*w+x)*4;d[n]=128+nx*m*127;d[n+1]=128+ny*m*127;d[n+2]=128;d[n+3]=255}
+ g.putImageData(im,0,0);return c.toDataURL()}
+function build(el,n){const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+ const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2),bz=+el.dataset.bz||Math.min(30,Math.min(w,h)*.42),s=(+el.dataset.s||18)*2;
+ let f=document.getElementById('g'+n);
+ if(!f){f=document.createElementNS(NS,'filter');f.id='g'+n;f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');
+  f.innerHTML='<feImage preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>';f.firstChild.setAttribute('result','m');defs.appendChild(f)}
+ el.style.setProperty('--f','url(#g'+n+')');
+ f.setAttribute('x',0);f.setAttribute('y',0);f.setAttribute('width',w);f.setAttribute('height',h);
+ const im=f.firstChild;im.setAttribute('x',0);im.setAttribute('y',0);im.setAttribute('width',w);im.setAttribute('height',h);im.setAttribute('href',mapURL(w,h,r,bz));f.lastChild.setAttribute('scale',s)}
+function scan(){if(!refract)return;if(ro)ro.disconnect();
+ const all=[...document.querySelectorAll('.glass')];
+ ro=new ResizeObserver(es=>es.forEach(e=>build(e.target,all.indexOf(e.target))));all.forEach(el=>ro.observe(el))}
+
+/* luz: el reflejo gira hacia el cursor */
+let raf=0,px=0,py=0;
+function light(){raf=0;document.querySelectorAll('.glass').forEach(el=>{const b=el.getBoundingClientRect();
+ el.style.setProperty('--a',(Math.atan2(py-(b.top+b.height/2),px-(b.left+b.width/2))*180/Math.PI+90)+'deg');
+ el.style.setProperty('--sx',Math.max(-20,Math.min(120,(px-b.left)/b.width*100))+'%');
+ el.style.setProperty('--sy',Math.max(-20,Math.min(120,(py-b.top)/b.height*100))+'%')})}
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(light)},{passive:true});
+
+render();
+})();
+</script>
+</body>
+</html>
